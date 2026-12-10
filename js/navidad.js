@@ -24,7 +24,6 @@
         });
         return svg("220 190", h + colgante(46, 112, "bola", ROJO) + colgante(92, 72, "campana") + colgante(138, 48, "bola", "#e9e4d8"));
     }
-    var gorro = svg("60 50", '<path d="M8 36C10 12 30 0 44 8c8 5 10 14 10 22l-9-9 1 17z" fill="' + ROJO + '"/><rect x="3" y="34" width="46" height="12" rx="6" fill="#fff" stroke="#ddd"/><circle cx="53" cy="31" r="7" fill="#fff" stroke="#ddd"/>');
     var arbol = svg("130 165", '<path d="M65 20 94 62H82L108 100H94L122 140H8L36 100H22L48 62H36Z" fill="#1f5c3c" stroke="#c9a45a" stroke-width="1.5"/><path d="M58 140h14v14H58z" fill="#6b4423"/><path d="M65 2l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1z" fill="' + ORO + '"/>' +
         [[60, 50], [76, 74], [52, 86], [68, 104], [40, 118], [90, 122], [62, 130]].map(function (p, i) { return '<circle class="nv-luz" style="animation-delay:' + i * .3 + 's" cx="' + p[0] + '" cy="' + p[1] + '" r="4" fill="#ffe29a"/>'; }).join("") +
         '<path d="M6 134h30v30H6z" fill="' + ROJO + '"/><path d="M18 134h6v30h-6zM100 142h6v22h-6z" fill="#f4d58d"/><path d="M92 142h24v22H92z" fill="#8f1521" opacity=".75"/>');
@@ -38,7 +37,6 @@
         ".nv-hilo{position:absolute;top:0;z-index:3;width:clamp(40px,5.5vw,90px)}",
         ".nv-hilo.izq{left:1.5%}.nv-hilo.der{right:1.5%}",
         ".nv-arbol{position:absolute;bottom:0;left:3%;z-index:3;width:clamp(90px,9vw,140px)}",
-        ".nv-gorro{position:absolute;z-index:9002;width:34px;transform:rotate(-18deg)}",
         ".nv-nieve{position:fixed;inset:0;overflow:hidden;z-index:8999}",
         ".nv-nieve i{position:absolute;top:-10px;border-radius:50%;background:#fff;box-shadow:0 0 3px #8fb4d9;animation:nv-cae linear infinite}",
         "@keyframes nv-cae{to{transform:translate(30px,105vh)}}",
@@ -103,17 +101,6 @@
         });
         var lugar = document.querySelector(".adapt_area,.nosotros_home_area,.clientes_area");
         if (lugar) crear("nv-arbol", arbol, lugar);
-
-        // Gorro apoyado sobre el logo del encabezado.
-        var logo = document.querySelector(".main-header-area img");
-        if (logo) {
-            anclar(logo.parentNode);
-            var g = crear("nv-gorro", gorro, logo.parentNode);
-            var poner = function () { g.style.left = (logo.offsetLeft - 12) + "px"; g.style.top = (logo.offsetTop - 14) + "px"; };
-            poner();
-            window.addEventListener("load", poner);
-            window.addEventListener("resize", poner);
-        }
     }
 
     fetch("/data/navidad.json?v=" + Date.now(), { cache: "no-store" })
