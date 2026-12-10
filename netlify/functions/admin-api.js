@@ -225,6 +225,29 @@ exports.handler = async (event) => {
                 return respuesta(200, { borrada: true });
             }
 
+            case "leerNavidad": {
+                const r = await fetch(`${ghBase}/data/navidad.json?ref=${branch}`, { headers: ghHeaders });
+                if (r.status === 404) return respuesta(200, { activo: false });
+                if (!r.ok) return respuesta(r.status, { error: "No se pudo leer la decoración" });
+                const data = await r.json();
+                return respuesta(200, { activo: JSON.parse(Buffer.from(data.content, "base64").toString("utf-8")).activo === true });
+            }
+
+            case "guardarNavidad": {
+                const activo = body.activo === true;
+                const r = await fetch(`${ghBase}/data/navidad.json?ref=${branch}`, { headers: ghHeaders });
+                if (!r.ok && r.status !== 404) return respuesta(r.status, { error: "No se pudo leer la decoración" });
+                const put = {
+                    message: `${activo ? "Activar" : "Desactivar"} decoración navideña`,
+                    content: Buffer.from(JSON.stringify({ activo })).toString("base64"),
+                    branch
+                };
+                if (r.ok) put.sha = (await r.json()).sha;
+                const g = await fetch(`${ghBase}/data/navidad.json`, { method: "PUT", headers: ghHeaders, body: JSON.stringify(put) });
+                if (!g.ok) return respuesta(g.status, { error: "No se pudo guardar la decoración" });
+                return respuesta(200, { activo });
+            }
+
             default:
                 return respuesta(400, { error: "Acción desconocida." });
         }

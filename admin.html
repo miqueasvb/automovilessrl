@@ -117,6 +117,22 @@
     .oculto { display: none !important; }
     #logoutBtn { background: transparent; color: #ccc; border: 1px solid #444; }
     #logoutBtn:hover { background: #222; color: #fff; }
+    .navidad_card { display:flex; gap:24px; align-items:center; background:linear-gradient(135deg,#0f2a1e,#16422c); color:#fff; }
+    .navidad_card svg { flex:none; }
+    .navidad_card h2 { margin:0 0 6px; }
+    .navidad_card p { margin:0 0 14px; font-size:13.5px; color:#cfe3d7; }
+    .navidad_card .luz, .navidad_card .estrella { opacity:.25; filter:grayscale(1); transition:.4s; }
+    .navidad_card.on .luz, .navidad_card.on .estrella { opacity:1; filter:drop-shadow(0 0 4px #ffe9a0); }
+    .navidad_card .estrella { fill:#ffd23f; }
+    .navidad_card.on .luz { animation:titilar 1.4s infinite alternate; }
+    .navidad_card.on .luz:nth-of-type(even) { animation-delay:.7s; }
+    @keyframes titilar { to { opacity:.45; } }
+    @media (prefers-reduced-motion:reduce) { .navidad_card.on .luz { animation:none; } }
+    #navidadSwitch { width:60px; height:32px; border-radius:20px; border:0; background:#78867e; position:relative; cursor:pointer; }
+    #navidadSwitch::after { content:""; position:absolute; top:4px; left:4px; width:24px; height:24px; border-radius:50%; background:#fff; transition:.2s; }
+    #navidadSwitch[aria-checked=true] { background:#e31b23; }
+    #navidadSwitch[aria-checked=true]::after { left:32px; }
+    #navidadSwitch:disabled { opacity:.5; cursor:wait; }
 </style>
 </head>
 <body>
@@ -155,6 +171,15 @@
     <div class="contenedor">
 
         <div id="mensajeGlobal" class="oculto"></div>
+
+        <div class="card navidad_card" id="navidadCard">
+            <svg viewBox="0 0 100 125" width="96" aria-hidden="true"><rect x="44" y="104" width="12" height="16" fill="#7a4a24"/><path d="M50 14 72 48H62L80 78H68L88 108H12L32 78H20L38 48H28Z" fill="#1f7a45"/><path class="estrella" d="M50 2l4 8 9 1-6 6 2 9-9-5-9 5 2-9-6-6 9-1z"/><circle class="luz" cx="50" cy="30" r="4" fill="#ff4d4d"/><circle class="luz" cx="40" cy="50" r="4" fill="#ffd23f"/><circle class="luz" cx="61" cy="52" r="4" fill="#4dc3ff"/><circle class="luz" cx="34" cy="72" r="4" fill="#4dc3ff"/><circle class="luz" cx="52" cy="75" r="4" fill="#ff4d4d"/><circle class="luz" cx="68" cy="70" r="4" fill="#ffd23f"/><circle class="luz" cx="26" cy="94" r="4" fill="#ffd23f"/><circle class="luz" cx="46" cy="97" r="4" fill="#4dc3ff"/><circle class="luz" cx="66" cy="95" r="4" fill="#ff4d4d"/></svg>
+            <div class="navidad_texto">
+                <h2>Decoración navideña</h2>
+                <p id="navidadEstado" aria-live="polite">Consultando…</p>
+                <button type="button" id="navidadSwitch" role="switch" aria-checked="false" aria-label="Decoración navideña" disabled></button>
+            </div>
+        </div>
 
         <!-- Formulario alta/edición -->
         <div class="card">
@@ -408,6 +433,7 @@ async function iniciarSesion(usuario, password, mostrarErrorEnLogin) {
 
     poblarSelectMarcas();
     renderListado();
+    cargarNavidad();
     return true;
 }
 
@@ -750,6 +776,35 @@ async function guardarJsonEnGithub(lista, mensajeCommit) {
     const data = await llamarApi("guardarJson", { vehiculos: lista, sha: estado.jsonSha, mensaje: mensajeCommit });
     estado.jsonSha = data.sha;
 }
+/* ========= DECORACIÓN NAVIDEÑA ========= */
+function pintarNavidad(activo) {
+    document.getElementById("navidadCard").classList.toggle("on", activo);
+    document.getElementById("navidadSwitch").setAttribute("aria-checked", activo);
+    document.getElementById("navidadEstado").textContent = activo ? "Activada en tu web." : "Desactivada. Tu web se ve normal.";
+}
+async function cargarNavidad() {
+    try {
+        pintarNavidad((await llamarApi("leerNavidad")).activo);
+        document.getElementById("navidadSwitch").disabled = false;
+    } catch (e) {
+        document.getElementById("navidadEstado").textContent = "No se pudo consultar. Recargá la página.";
+    }
+}
+document.getElementById("navidadSwitch").addEventListener("click", async (ev) => {
+    const btn = ev.currentTarget;
+    const activo = btn.getAttribute("aria-checked") !== "true";
+    btn.disabled = true;
+    document.getElementById("navidadEstado").textContent = "Guardando…";
+    try {
+        await llamarApi("guardarNavidad", { activo });
+        pintarNavidad(activo);
+        mostrarMensaje("Cambio guardado. Se verá en la web en uno o dos minutos.", "ok");
+    } catch (e) {
+        pintarNavidad(!activo);
+        mostrarMensaje("No se pudo guardar: " + e.message, "error");
+    }
+    btn.disabled = false;
+});
 </script>
 </body>
 </html>
